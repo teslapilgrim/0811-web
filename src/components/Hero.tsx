@@ -30,7 +30,7 @@ export function Hero() {
       {/* Typography — pointer-events none so globe stays interactive underneath */}
       <div className="pointer-events-none relative z-30 mx-auto flex min-h-[100svh] max-w-5xl flex-col items-center px-5 pt-[14vh] text-center sm:px-8 md:pt-[12vh]">
         <h1 className="animate-fade-up font-serif text-[1.9rem] leading-[1.18] font-medium tracking-[-0.015em] text-white [text-shadow:0_0_24px_rgba(0,0,0,0.9),0_2px_12px_rgba(0,0,0,0.85)] sm:text-5xl md:text-6xl lg:text-[4.4rem]">
-          Illuminating the Heart in 4D
+          lluminating the Heart in 4D
         </h1>
 
         <p
