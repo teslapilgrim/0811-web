@@ -1,11 +1,5 @@
 import { ArrowRight, Sparkle } from 'lucide-react'
 
-const TEAM = [
-  { name: 'Alex', color: 'from-[#2a5a9a] to-[#0d2a55]' },
-  { name: 'Jordan', color: 'from-[#0066FF] to-[#003d99]' },
-  { name: 'Sam', color: 'from-[#00A8CC] to-[#0066FF]' },
-]
-
 export function Careers() {
   return (
     <section
@@ -37,23 +31,6 @@ export function Careers() {
               />
             </span>
           </a>
-        </div>
-
-        <div className="mt-12 flex flex-col items-center gap-3 md:mt-14">
-          <div className="flex -space-x-2.5">
-            {TEAM.map((member) => (
-              <div
-                key={member.name}
-                className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-black bg-gradient-to-br ${member.color} text-[10px] font-semibold text-white/90`}
-                title={member.name}
-              >
-                {member.name[0]}
-              </div>
-            ))}
-          </div>
-          <p className="font-sans text-xs font-medium text-white/60 sm:text-sm">
-            Join our mission.
-          </p>
         </div>
       </div>
 
