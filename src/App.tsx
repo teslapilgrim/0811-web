@@ -1,11 +1,10 @@
 /**
- * Tier2 optimized — layered assets (starry / halo / earth) + real HTML text.
- * No whole-section slices; no broken auto-cropped earth-bg.
+ * Tier2 — layered starry + clean earth assets, real HTML text, no animation.
  */
 export default function App() {
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-black text-white">
-      {/* Fixed starry sky — page-wide depth */}
+      {/* Fixed starry sky */}
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 z-0 bg-black bg-cover bg-center bg-no-repeat"
@@ -13,10 +12,9 @@ export default function App() {
       />
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-[1] bg-black/35"
+        className="pointer-events-none fixed inset-0 z-[1] bg-black/40"
       />
 
-      {/* Header */}
       <header className="absolute inset-x-0 top-0 z-40">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8 sm:py-6 md:px-10 md:py-7">
           <p className="font-sans text-[13px] font-semibold tracking-tight text-white sm:text-sm md:text-[15px]">
@@ -28,30 +26,28 @@ export default function App() {
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="relative z-10 isolate flex min-h-[100svh] flex-col overflow-hidden">
-        {/* Layered Earth stack — bottom of hero */}
+      <section className="relative z-10 flex min-h-[100svh] flex-col overflow-hidden">
+        {/* Earth stack: soft halo + clean globe (static, no animation) */}
         <div
           aria-hidden
-          className="earth-stack pointer-events-none absolute inset-x-0 bottom-[-8%] z-10 mx-auto h-[58vw] max-h-[720px] min-h-[280px] w-full max-w-5xl sm:bottom-[-10%] sm:h-[52vw] md:h-[560px] lg:h-[640px]"
+          className="pointer-events-none absolute inset-x-0 bottom-[-6%] z-10 mx-auto flex h-[62vw] max-h-[640px] min-h-[260px] w-full max-w-[720px] items-end justify-center sm:bottom-[-8%] md:h-[560px]"
         >
           <img
             src="/assets/earth-halo.png"
             alt=""
-            className="earth-halo absolute inset-0 h-full w-full object-contain object-bottom select-none"
+            className="absolute inset-0 h-full w-full object-contain object-bottom opacity-90 mix-blend-screen select-none"
             draggable={false}
           />
           <img
             src="/assets/glowing-earth.png"
             alt=""
-            className="earth-body absolute inset-0 h-full w-full object-contain object-bottom select-none"
+            className="relative z-10 h-full w-full object-contain object-bottom select-none"
             draggable={false}
           />
         </div>
 
-        {/* Copy above earth */}
-        <div className="relative z-30 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-5 pb-[34vh] pt-[20vh] text-center sm:px-8 sm:pb-[36vh] sm:pt-[18vh] md:pt-[16vh]">
-          <h1 className="font-serif text-[1.35rem] leading-[1.35] font-medium tracking-[-0.01em] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.85)] sm:text-3xl md:text-4xl lg:text-[2.65rem] lg:leading-[1.3]">
+        <div className="relative z-30 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-5 pb-[36vh] pt-[20vh] text-center sm:px-8 sm:pb-[38vh] sm:pt-[18vh] md:pt-[16vh]">
+          <h1 className="font-serif text-[1.35rem] leading-[1.35] font-medium tracking-[-0.01em] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)] sm:text-3xl md:text-4xl lg:text-[2.65rem] lg:leading-[1.3]">
             Next-Gen 4D-ICE Catheters: Redefining
             <br className="hidden sm:block" />
             <span className="sm:hidden"> </span>
@@ -64,10 +60,9 @@ export default function App() {
         </div>
       </section>
 
-      {/* About — solid black plate over stars for readability */}
       <section
         id="about"
-        className="relative z-20 bg-gradient-to-b from-transparent via-black/90 to-black px-5 pb-28 pt-10 sm:px-8 sm:pt-14 md:pb-36 md:pt-16"
+        className="relative z-20 bg-gradient-to-b from-transparent via-black/95 to-black px-5 pb-28 pt-10 sm:px-8 sm:pt-14 md:pb-36 md:pt-16"
       >
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="font-serif text-2xl font-semibold tracking-[0.2em] text-white uppercase sm:text-3xl md:text-[2rem] md:tracking-[0.24em]">
@@ -80,7 +75,12 @@ export default function App() {
           </p>
 
           <div className="mx-auto mt-12 flex justify-center sm:mt-14">
-            <CatheterIcon />
+            <img
+              src="/assets/catheter-icon.png"
+              alt=""
+              className="h-auto w-[min(220px,58vw)] select-none sm:w-[240px] md:w-[260px]"
+              draggable={false}
+            />
           </div>
 
           <p className="mt-12 font-sans text-[15px] leading-7 font-semibold text-white sm:mt-14 sm:text-base sm:leading-8 md:text-[17px]">
@@ -88,7 +88,7 @@ export default function App() {
             innovative team, please contact us at{' '}
             <a
               href="mailto:info@senscardio.com"
-              className="underline decoration-white/35 underline-offset-4 transition-all hover:text-sky-300 hover:decoration-sky-300 hover:drop-shadow-[0_0_10px_rgba(56,189,248,0.55)]"
+              className="underline decoration-white/35 underline-offset-4 transition-colors hover:text-sky-300 hover:decoration-sky-300"
             >
               info@senscardio.com
             </a>
@@ -100,56 +100,10 @@ export default function App() {
           src="/assets/sparkle-icon.png"
           alt=""
           aria-hidden
-          className="pointer-events-none absolute right-6 bottom-8 h-auto w-11 select-none opacity-90 sm:right-10 sm:bottom-10 sm:w-14 md:right-14 md:bottom-12 md:w-16"
+          className="pointer-events-none absolute right-6 bottom-8 h-auto w-12 select-none sm:right-10 sm:bottom-10 sm:w-14 md:right-14 md:bottom-12 md:w-16"
           draggable={false}
         />
       </section>
     </div>
-  )
-}
-
-/** Clean vector catheter — replaces blurred auto-cut PNG */
-function CatheterIcon() {
-  return (
-    <svg
-      viewBox="0 0 360 36"
-      className="h-auto w-[min(300px,78vw)] drop-shadow-[0_0_12px_rgba(0,120,255,0.35)] sm:w-[340px] md:w-[380px]"
-      aria-hidden
-    >
-      <defs>
-        <linearGradient id="cath-body" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
-          <stop offset="35%" stopColor="#ffffff" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#f3f7ff" />
-        </linearGradient>
-        <linearGradient id="cath-blue" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#4aa3ff" />
-          <stop offset="100%" stopColor="#1a4db8" />
-        </linearGradient>
-      </defs>
-      {/* shaft */}
-      <path
-        d="M8 18
-           C70 18, 140 18, 210 18
-           C245 18, 270 17, 292 18
-           C305 19, 312 21, 318 20"
-        fill="none"
-        stroke="url(#cath-body)"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      {/* distal hub */}
-      <rect x="300" y="12" width="42" height="12" rx="3.5" fill="#ffffff" />
-      <rect x="304" y="20" width="28" height="4" rx="1.5" fill="url(#cath-blue)" />
-      <circle cx="334" cy="18" r="4.2" fill="#000000" />
-      <circle
-        cx="334"
-        cy="18"
-        r="5.6"
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="2"
-      />
-    </svg>
   )
 }

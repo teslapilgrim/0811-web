@@ -43,35 +43,3 @@
       0 2px 12px rgba(0, 0, 0, 0.9);
   }
 }
-
-/* Halo: screen blend kills black edges, keeps blue glow */
-.earth-halo {
-  z-index: 10;
-  mix-blend-mode: screen;
-  opacity: 0.85;
-  filter: blur(0.2px);
-}
-
-.earth-body {
-  z-index: 20;
-  animation: earth-breathe 7s ease-in-out infinite;
-  transform-origin: center bottom;
-}
-
-@keyframes earth-breathe {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: scale(1.02);
-    opacity: 0.96;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .earth-body {
-    animation: none;
-  }
-}
