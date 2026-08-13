@@ -1,171 +1,185 @@
-"""Tier2: analyze design.png, crop assets, emit layout_info.json."""
+"""
+Tier2 asset extraction — ONLY pure visual assets (no baked-in text).
+
+Outputs:
+  public/assets/earth-bg.png
+  public/assets/catheter-icon.png
+  public/assets/sparkle-icon.png
+  layout_info.json
+"""
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageStat
+import numpy as np
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 DESIGN = ROOT / "design.png"
-OUT_DIR = ROOT / "public" / "assets"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+if not DESIGN.exists():
+    DESIGN = ROOT / "静态图.png"
+
+OUT = ROOT / "public" / "assets"
+OUT.mkdir(parents=True, exist_ok=True)
 
 
-def avg_color(img: Image.Image, box: tuple[int, int, int, int]) -> str:
-    crop = img.crop(box).convert("RGB")
-    s = ImageStat.Stat(crop)
-    r, g, b = (int(v) for v in s.mean[:3])
-    return f"#{r:02x}{g:02x}{b:02x}"
-
-
-def save_crop(img: Image.Image, box: tuple[int, int, int, int], name: str) -> dict:
-    crop = img.crop(box)
-    path = OUT_DIR / name
-    crop.save(path, optimize=True)
-    x0, y0, x1, y1 = box
-    return {
-        "file": f"/assets/{name}",
-        "box": {"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0},
-        "path": str(path.relative_to(ROOT)).replace("\\", "/"),
-    }
-
-
-def make_transparent_dark(img: Image.Image, threshold: int = 28) -> Image.Image:
+def to_transparent(img: Image.Image, thr: int = 18) -> Image.Image:
     rgba = img.convert("RGBA")
-    pixels = list(rgba.getdata())
-    out = []
-    for r, g, b, a in pixels:
-        if r < threshold and g < threshold and b < threshold:
-            out.append((0, 0, 0, 0))
-        else:
-            out.append((r, g, b, a))
-    rgba.putdata(out)
-    return rgba
+    arr = np.array(rgba)
+    lum = arr[:, :, :3].astype(np.int16).sum(axis=2)
+    alpha = arr[:, :, 3].copy()
+    alpha[lum < thr * 3] = 0
+    arr[:, :, 3] = alpha
+    return Image.fromarray(arr, "RGBA")
+
+
+def remove_text_keep_stars(hero: Image.Image) -> Image.Image:
+    """Black upper plate + tiny stars only; Earth hemisphere from lower crop."""
+    from collections import deque
+
+    arr = np.array(hero.convert("RGBA"))
+    h, w = arr.shape[:2]
+    out = np.zeros_like(arr)
+    out[:, :, 3] = 255
+
+    lum = arr[:, :, :3].astype(np.int16).sum(axis=2)
+    y_star_end = int(h * 0.58)
+    star = lum[:y_star_end] > 520
+    visited = np.zeros_like(star, dtype=bool)
+    keep = np.zeros_like(star, dtype=bool)
+    for y, x in zip(*np.where(star)):
+        if visited[y, x]:
+            continue
+        q = deque([(y, x)])
+        visited[y, x] = True
+        cells: list[tuple[int, int]] = []
+        while q:
+            cy, cx = q.popleft()
+            cells.append((cy, cx))
+            for ny, nx in (
+                (cy - 1, cx),
+                (cy + 1, cx),
+                (cy, cx - 1),
+                (cy, cx + 1),
+                (cy - 1, cx - 1),
+                (cy - 1, cx + 1),
+                (cy + 1, cx - 1),
+                (cy + 1, cx + 1),
+            ):
+                if (
+                    0 <= ny < y_star_end
+                    and 0 <= nx < w
+                    and star[ny, nx]
+                    and not visited[ny, nx]
+                ):
+                    visited[ny, nx] = True
+                    q.append((ny, nx))
+        if len(cells) <= 8:
+            for cy, cx in cells:
+                keep[cy, cx] = True
+    out[:y_star_end][keep] = arr[:y_star_end][keep]
+
+    # Earth / glow only — below all title & debut bands
+    y_earth = int(h * 0.52)
+    out[y_earth:] = arr[y_earth:]
+    blend = 50
+    for i in range(blend):
+        a = i / blend
+        y = y_earth - blend + i
+        if y < 0:
+            continue
+        out[y] = (
+            out[y].astype(np.float32) * (1 - a) + arr[y].astype(np.float32) * a
+        ).astype(np.uint8)
+
+    return Image.fromarray(out, "RGBA").convert("RGB")
+
+
+def crop_catheter(img: Image.Image) -> Image.Image:
+    w, h = img.size
+    y0, y1 = int(h * 0.825), int(h * 0.86)
+    x0, x1 = int(w * 0.34), int(w * 0.66)
+    crop = to_transparent(img.crop((x0, y0, x1, y1)), thr=14)
+    bb = crop.getbbox()
+    if bb:
+        crop = crop.crop(bb)
+    return crop
+
+
+def crop_sparkle(img: Image.Image) -> Image.Image:
+    w, h = img.size
+    crop = to_transparent(img.crop((int(w * 0.88), int(h * 0.94), w - 10, h - 10)), thr=28)
+    bb = crop.getbbox()
+    if bb:
+        crop = crop.crop(bb)
+    return crop
 
 
 def main() -> None:
     if not DESIGN.exists():
-        raise SystemExit(f"Missing {DESIGN}")
+        raise SystemExit("Missing design.png / 静态图.png")
 
     img = Image.open(DESIGN).convert("RGBA")
-    W, H = img.size
-    print(f"design: {W}x{H}")
+    w, h = img.size
+    print(f"source: {DESIGN.name} {w}x{h}")
 
-    # Layout bands estimated from the provided design (3820 x 4096)
-    # Hero / earth occupies roughly the upper ~52%
-    hero_box = (0, 0, W, int(H * 0.52))
-    # Earth visual: lower part of hero (avoid nav text band)
-    earth_box = (0, int(H * 0.12), W, int(H * 0.54))
-    # About / contact band
-    about_box = (0, int(H * 0.54), W, H)
+    hero = img.crop((0, 0, w, int(h * 0.545)))
+    earth_bg = remove_text_keep_stars(hero)
+    earth_path = OUT / "earth-bg.png"
+    earth_bg.save(earth_path, optimize=True)
+    print("wrote", earth_path, earth_bg.size)
 
-    # Catheter: centered horizontal device in mid-lower third
-    cath_box = (
-        int(W * 0.38),
-        int(H * 0.72),
-        int(W * 0.62),
-        int(H * 0.78),
-    )
-    # Sparkles bottom-right
-    spark_box = (
-        int(W * 0.88),
-        int(H * 0.93),
-        int(W * 0.98),
-        int(H * 0.99),
-    )
-
-    assets = {}
-    assets["hero_full"] = save_crop(img, hero_box, "hero-full.png")
-    assets["earth"] = save_crop(img, earth_box, "earth-static.png")
-    assets["about_band"] = save_crop(img, about_box, "about-band.png")
-
-    cath = make_transparent_dark(img.crop(cath_box), threshold=22)
-    cath_path = OUT_DIR / "catheter.png"
+    cath = crop_catheter(img)
+    cath_path = OUT / "catheter-icon.png"
     cath.save(cath_path)
-    assets["catheter"] = {
-        "file": "/assets/catheter.png",
-        "box": {
-            "x": cath_box[0],
-            "y": cath_box[1],
-            "w": cath_box[2] - cath_box[0],
-            "h": cath_box[3] - cath_box[1],
-        },
-    }
+    print("wrote", cath_path, cath.size)
 
-    spark = make_transparent_dark(img.crop(spark_box), threshold=40)
-    # tighten spark crop
-    bbox = spark.getbbox()
-    if bbox:
-        spark = spark.crop(bbox)
-    spark_path = OUT_DIR / "sparkles.png"
+    spark = crop_sparkle(img)
+    spark_path = OUT / "sparkle-icon.png"
     spark.save(spark_path)
-    assets["sparkles"] = {"file": "/assets/sparkles.png", "box": {
-        "x": spark_box[0], "y": spark_box[1],
-        "w": spark_box[2] - spark_box[0], "h": spark_box[3] - spark_box[1],
-    }}
+    print("wrote", spark_path, spark.size)
 
-    # Also export a cleaner hero plate: black space + earth with text painted out lightly
-    # so HTML text can overlay deterministically.
-    hero_clean = img.crop(earth_box).copy()
-    draw = ImageDraw.Draw(hero_clean, "RGBA")
-    hw, hh = hero_clean.size
-    # Soft dark veil over upper text zone only
-    for y in range(0, int(hh * 0.42)):
-        alpha = int(210 * (1 - y / (hh * 0.42)))
-        draw.line([(0, y), (hw, y)], fill=(0, 0, 0, alpha))
-    hero_clean = hero_clean.filter(ImageFilter.GaussianBlur(0.3))
-    hero_clean_path = OUT_DIR / "earth-hero-clean.png"
-    # Re-merge veil properly
-    base = img.crop(earth_box).convert("RGBA")
-    veil = Image.new("RGBA", base.size, (0, 0, 0, 0))
-    vd = ImageDraw.Draw(veil)
-    for y in range(0, int(hh * 0.38)):
-        a = int(185 * max(0, 1 - y / (hh * 0.38)))
-        vd.line([(0, y), (hw, y)], fill=(0, 0, 0, a))
-    veil = veil.filter(ImageFilter.GaussianBlur(6))
-    cleaned = Image.alpha_composite(base, veil)
-    cleaned.save(hero_clean_path)
-    assets["earth_hero_clean"] = {"file": "/assets/earth-hero-clean.png"}
-
-    colors = {
-        "background": avg_color(img, (10, 10, 80, 80)),
-        "background_bottom": avg_color(img, (10, H - 80, 80, H - 10)),
-        "text": "#ffffff",
-        "accent_blue": avg_color(img, (int(W * 0.45), int(H * 0.42), int(W * 0.55), int(H * 0.48))),
-    }
+    for name in (
+        "hero-exact.png",
+        "about-exact.png",
+        "hero-full.png",
+        "about-band.png",
+        "earth-static.png",
+        "earth-hero-clean.png",
+        "design-full.png",
+        "catheter.png",
+        "sparkles.png",
+    ):
+        p = OUT / name
+        if p.exists():
+            p.unlink()
+            print("removed", p.name)
 
     layout = {
-        "design": {"width": W, "height": H, "file": "design.png"},
-        "aspect_ratio": round(W / H, 4),
-        "colors": colors,
+        "design": {"width": w, "height": h, "file": DESIGN.name},
+        "background": "#000000",
+        "assets": {
+            "earth_bg": "/assets/earth-bg.png",
+            "catheter_icon": "/assets/catheter-icon.png",
+            "sparkle_icon": "/assets/sparkle-icon.png",
+        },
         "typography": {
             "nav_left": "SensCardio Medical",
             "nav_right": "lluminating the Heart in 4D",
-            "hero_title": "Next-Gen 4D-ICE Catheters: Redefining Electrophysiology and Structural Heart Care",
+            "hero_title_line1": "Next-Gen 4D-ICE Catheters: Redefining",
+            "hero_title_line2": "Electrophysiology and Structural Heart Care",
             "hero_debut": "Global Debut · Early 2027",
             "about_title": "ABOUT US",
             "about_body": "Founded in 2024, SensCardio Medical is a privately held, venture-backed medical device company based in Boston.",
-            "contact": "Our team is expanding rapidly. If you would like to be a part of our innovative team, please contact us at info@senscardio.com.",
+            "contact_before": "Our team is expanding rapidly. If you would like to be a part of our innovative team, please contact us at ",
+            "contact_email": "info@senscardio.com",
         },
-        "sections": {
-            "header": {"y_ratio": 0.0, "h_ratio": 0.06},
-            "hero": {"y_ratio": 0.0, "h_ratio": 0.52},
-            "about": {"y_ratio": 0.54, "h_ratio": 0.46},
-        },
-        "assets": assets,
-        "notes": [
-            "Static earth only — no globe.gl / no rotation",
-            "All visual assets cropped from design.png",
-            "Use serif for hero title / debut / ABOUT US; sans for nav and body",
-        ],
     }
-
-    out_json = ROOT / "layout_info.json"
-    out_json.write_text(json.dumps(layout, ensure_ascii=False, indent=2), encoding="utf-8")
-    print("wrote", out_json)
-    for k, v in assets.items():
-        print(f"  {k}: {v.get('file')}")
+    (ROOT / "layout_info.json").write_text(
+        json.dumps(layout, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print("wrote layout_info.json")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg-deep: #000000;
+  --color-page: #000000;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -14,7 +16,30 @@
     min-height: 100vh;
     background: #000000;
     color: #ffffff;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: rgba(0, 102, 255, 0.35);
+    color: #fff;
+  }
+}
+
+@layer utilities {
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+
+  .font-sans {
+    font-family: var(--font-sans);
+  }
+
+  .debut-glow {
+    text-shadow:
+      0 0 18px rgba(120, 190, 255, 0.55),
+      0 0 36px rgba(0, 120, 255, 0.35),
+      0 2px 10px rgba(0, 0, 0, 0.85);
   }
 }

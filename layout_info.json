@@ -4,25 +4,21 @@
     "height": 4096,
     "file": "design.png"
   },
-  "approach": "exact-slice-stack for pixel 1:1",
+  "background": "#000000",
   "assets": {
-    "hero_exact": "/assets/hero-exact.png",
-    "about_exact": "/assets/about-exact.png",
-    "catheter": "/assets/catheter.png",
-    "sparkles": "/assets/sparkles.png"
+    "earth_bg": "/assets/earth-bg.png",
+    "catheter_icon": "/assets/catheter-icon.png",
+    "sparkle_icon": "/assets/sparkle-icon.png"
   },
   "typography": {
     "nav_left": "SensCardio Medical",
     "nav_right": "lluminating the Heart in 4D",
-    "hero_title": "Next-Gen 4D-ICE Catheters: Redefining Electrophysiology and Structural Heart Care",
+    "hero_title_line1": "Next-Gen 4D-ICE Catheters: Redefining",
+    "hero_title_line2": "Electrophysiology and Structural Heart Care",
     "hero_debut": "Global Debut · Early 2027",
     "about_title": "ABOUT US",
     "about_body": "Founded in 2024, SensCardio Medical is a privately held, venture-backed medical device company based in Boston.",
-    "contact": "Our team is expanding rapidly. If you would like to be a part of our innovative team, please contact us at info@senscardio.com."
-  },
-  "notes": [
-    "No globe.gl",
-    "Static only",
-    "Assets cropped from design.png / 静态图.png"
-  ]
+    "contact_before": "Our team is expanding rapidly. If you would like to be a part of our innovative team, please contact us at ",
+    "contact_email": "info@senscardio.com"
+  }
 }
