@@ -33,7 +33,7 @@ export default function App() {
           className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center"
         >
           <img
-            src="/assets/glowing-earth.png?v=11"
+            src="/assets/glowing-earth.png?v=12"
             alt=""
             className="h-auto w-full max-w-[920px] origin-bottom scale-105 select-none sm:max-w-[980px] md:max-w-[1040px] lg:max-w-[1120px]"
             draggable={false}
