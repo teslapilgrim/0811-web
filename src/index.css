@@ -1,12 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #0b0d12;
   --color-bg-deep: #000000;
-  --color-accent: #0066ff;
-  --color-accent-cyan: #00d2ff;
-  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -17,108 +12,9 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background: var(--color-bg-deep);
+    background: #000000;
     color: #ffffff;
-    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-
-  ::selection {
-    background: color-mix(in srgb, var(--color-accent) 40%, transparent);
-    color: #ffffff;
-  }
-}
-
-@layer utilities {
-  .font-serif {
-    font-family: var(--font-serif);
-  }
-
-  .font-sans {
-    font-family: var(--font-sans);
-  }
-
-  .text-glow {
-    text-shadow: 0 0 40px color-mix(in srgb, var(--color-accent-cyan) 35%, transparent);
-  }
-
-  .globe-glow {
-    filter: drop-shadow(0 0 40px color-mix(in srgb, var(--color-accent) 45%, transparent))
-      drop-shadow(0 0 80px color-mix(in srgb, var(--color-accent-cyan) 25%, transparent));
-  }
-}
-
-@keyframes float-bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.7;
-  }
-  50% {
-    transform: translateY(6px);
-    opacity: 1;
-  }
-}
-
-@keyframes pulse-glow {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-
-@keyframes slow-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes marker-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-cyan) 60%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 10px transparent;
-  }
-}
-
-.animate-float-bounce {
-  animation: float-bounce 2.4s ease-in-out infinite;
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 3.2s ease-in-out infinite;
-}
-
-.animate-slow-spin {
-  animation: slow-spin 120s linear infinite;
-}
-
-.animate-fade-up {
-  animation: fade-up 0.9s ease-out both;
-}
-
-.animate-marker-pulse {
-  animation: marker-pulse 2.2s ease-out infinite;
 }
