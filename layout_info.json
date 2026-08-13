@@ -1,24 +1,18 @@
 {
-  "design": {
-    "width": 3820,
-    "height": 4096,
-    "file": "design.png"
-  },
   "background": "#000000",
   "assets": {
-    "earth_bg": "/assets/earth-bg.png",
-    "catheter_icon": "/assets/catheter-icon.png",
-    "sparkle_icon": "/assets/sparkle-icon.png"
+    "starry_night": "/assets/starry-night.png",
+    "earth_halo": "/assets/earth-halo.png",
+    "glowing_earth": "/assets/glowing-earth.png",
+    "sparkle_icon": "/assets/sparkle-icon.png",
+    "catheter": "inline-svg (App.tsx CatheterIcon)"
   },
-  "typography": {
-    "nav_left": "SensCardio Medical",
-    "nav_right": "lluminating the Heart in 4D",
-    "hero_title_line1": "Next-Gen 4D-ICE Catheters: Redefining",
-    "hero_title_line2": "Electrophysiology and Structural Heart Care",
-    "hero_debut": "Global Debut · Early 2027",
-    "about_title": "ABOUT US",
-    "about_body": "Founded in 2024, SensCardio Medical is a privately held, venture-backed medical device company based in Boston.",
-    "contact_before": "Our team is expanding rapidly. If you would like to be a part of our innovative team, please contact us at ",
-    "contact_email": "info@senscardio.com"
-  }
+  "blend": {
+    "earth_halo": "mix-blend-mode: screen; opacity: 0.85"
+  },
+  "notes": [
+    "Do not auto-crop earth-bg from design — Global Debut sits on glow",
+    "Use layered starry + halo + earth instead",
+    "Catheter uses crisp SVG, not auto cutout"
+  ]
 }

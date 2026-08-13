@@ -22,7 +22,7 @@
   }
 
   ::selection {
-    background: rgba(0, 102, 255, 0.35);
+    background: rgba(0, 120, 255, 0.35);
     color: #fff;
   }
 }
@@ -38,8 +38,40 @@
 
   .debut-glow {
     text-shadow:
-      0 0 18px rgba(120, 190, 255, 0.55),
-      0 0 36px rgba(0, 120, 255, 0.35),
-      0 2px 10px rgba(0, 0, 0, 0.85);
+      0 0 20px rgba(120, 200, 255, 0.65),
+      0 0 42px rgba(0, 140, 255, 0.4),
+      0 2px 12px rgba(0, 0, 0, 0.9);
+  }
+}
+
+/* Halo: screen blend kills black edges, keeps blue glow */
+.earth-halo {
+  z-index: 10;
+  mix-blend-mode: screen;
+  opacity: 0.85;
+  filter: blur(0.2px);
+}
+
+.earth-body {
+  z-index: 20;
+  animation: earth-breathe 7s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+@keyframes earth-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.02);
+    opacity: 0.96;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .earth-body {
+    animation: none;
   }
 }
