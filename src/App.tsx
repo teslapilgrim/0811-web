@@ -1,10 +1,10 @@
 /**
- * Tier2 — layered starry + clean earth assets, real HTML text, no animation.
+ * SensCardio — starry sky + single clean transparent Earth PNG.
+ * No earth-halo layer (it still had baked "Global Debut" cutout text).
  */
 export default function App() {
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-black text-white">
-      {/* Fixed starry sky */}
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 z-0 bg-black bg-cover bg-center bg-no-repeat"
@@ -12,7 +12,7 @@ export default function App() {
       />
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-[1] bg-black/40"
+        className="pointer-events-none fixed inset-0 z-[1] bg-black/30"
       />
 
       <header className="absolute inset-x-0 top-0 z-40">
@@ -21,32 +21,26 @@ export default function App() {
             SensCardio Medical
           </p>
           <p className="font-sans text-[11px] font-medium tracking-wide text-slate-300 sm:text-xs md:text-sm">
-            lluminating the Heart in 4D
+            Illuminating the Heart in 4D
           </p>
         </div>
       </header>
 
+      {/* overflow-hidden clips earth so it cannot create page scrollbars */}
       <section className="relative z-10 flex min-h-[100svh] flex-col overflow-hidden">
-        {/* Earth stack: soft halo + clean globe (static, no animation) */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-[-6%] z-10 mx-auto flex h-[62vw] max-h-[640px] min-h-[260px] w-full max-w-[720px] items-end justify-center sm:bottom-[-8%] md:h-[560px]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center"
         >
           <img
-            src="/assets/earth-halo.png"
+            src="/assets/glowing-earth.png?v=11"
             alt=""
-            className="absolute inset-0 h-full w-full object-contain object-bottom opacity-90 mix-blend-screen select-none"
-            draggable={false}
-          />
-          <img
-            src="/assets/glowing-earth.png"
-            alt=""
-            className="relative z-10 h-full w-full object-contain object-bottom select-none"
+            className="h-auto w-full max-w-[920px] origin-bottom scale-105 select-none sm:max-w-[980px] md:max-w-[1040px] lg:max-w-[1120px]"
             draggable={false}
           />
         </div>
 
-        <div className="relative z-30 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-5 pb-[36vh] pt-[20vh] text-center sm:px-8 sm:pb-[38vh] sm:pt-[18vh] md:pt-[16vh]">
+        <div className="relative z-30 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-5 pb-[42vh] pt-[16vh] text-center sm:px-8 sm:pb-[44vh] sm:pt-[14vh] md:pb-[46vh] md:pt-[12vh]">
           <h1 className="font-serif text-[1.35rem] leading-[1.35] font-medium tracking-[-0.01em] text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)] sm:text-3xl md:text-4xl lg:text-[2.65rem] lg:leading-[1.3]">
             Next-Gen 4D-ICE Catheters: Redefining
             <br className="hidden sm:block" />
@@ -62,7 +56,7 @@ export default function App() {
 
       <section
         id="about"
-        className="relative z-20 bg-gradient-to-b from-transparent via-black/95 to-black px-5 pb-28 pt-10 sm:px-8 sm:pt-14 md:pb-36 md:pt-16"
+        className="relative z-20 bg-gradient-to-b from-black/85 via-black to-black px-5 pb-28 pt-10 sm:px-8 sm:pt-14 md:pb-36 md:pt-16"
       >
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="font-serif text-2xl font-semibold tracking-[0.2em] text-white uppercase sm:text-3xl md:text-[2rem] md:tracking-[0.24em]">
@@ -74,11 +68,11 @@ export default function App() {
             venture-backed medical device company based in Boston.
           </p>
 
-          <div className="mx-auto mt-12 flex justify-center sm:mt-14">
+          <div className="mx-auto mt-10 flex justify-center sm:mt-12">
             <img
-              src="/assets/catheter-icon.png"
+              src="/assets/catheter-icon.png?v=4"
               alt=""
-              className="h-auto w-[min(220px,58vw)] select-none sm:w-[240px] md:w-[260px]"
+              className="h-auto w-[min(148px,38vw)] max-w-full object-contain select-none sm:w-[160px] md:w-[172px]"
               draggable={false}
             />
           </div>
